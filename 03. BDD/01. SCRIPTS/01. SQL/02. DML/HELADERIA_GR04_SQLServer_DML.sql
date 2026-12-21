@@ -1,0 +1,99 @@
+﻿/* Heladeria Master Monster - GR04 - Datos iniciales (SQL Server)
+   Ejecutar despues del script DDL, una sola vez.
+   Usuario inicial: admin   Clave inicial: Admin.2026!   (cambiar al primer ingreso)
+   Usuarios de demostracion: monster/monster (Administrador), kcalderon/kcalderon y jperez/jperez (perfil Cliente)
+   Formato de ClaveHash: PBKDF2-SHA256$iteraciones$salt_base64$hash_base64 */
+
+SET XACT_ABORT ON;
+USE HeladeriaDB;
+SET QUOTED_IDENTIFIER ON;
+GO
+BEGIN TRANSACTION;
+
+-- Perfiles
+INSERT INTO XEPER_PERFI (XEPER_NOMBRE, XEPER_OBSERV, XEPER_ESSIST) VALUES (N'Administrador', N'Acceso total, incluida la seguridad.', 1);
+INSERT INTO XEPER_PERFI (XEPER_NOMBRE, XEPER_OBSERV, XEPER_ESSIST) VALUES (N'Vendedor', N'Consulta pedidos y clientes y emite reportes.', 0);
+INSERT INTO XEPER_PERFI (XEPER_NOMBRE, XEPER_OBSERV, XEPER_ESSIST) VALUES (N'Invitado', N'Perfil por defecto: solo opciones comunes.', 1);
+
+-- Usuario administrador
+INSERT INTO XEUSU_USUAR (XEUSU_NOMUSU, XEUSU_NOMBRE, XEUSU_APELLI, XEUSU_CORREO, XEUSU_PASWD, XEUSU_HABILI) VALUES (N'admin', N'Administrador', N'del Sistema', N'admin@heladeria.local', N'PBKDF2-SHA256$100000$nLQ2bmy5OCwWKJ9ALN3kEg==$Gj5vffPJz6g+FC4gj7Tnr3fmJbP/urw4jT+QYanji/E=', 1);
+INSERT INTO XEUXP_USUPE (XEUSU_CODIGO, XEPER_CODIGO) SELECT u.XEUSU_CODIGO, p.XEPER_CODIGO FROM XEUSU_USUAR u, XEPER_PERFI p WHERE u.XEUSU_NOMUSU = N'admin' AND p.XEPER_NOMBRE = N'Administrador';
+
+-- Opciones del menu (el orden de los grupos es el de la barra: Archivo, Gestion Heladeria, Seguridad, Pedido, Finanzas, Ayuda)
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Archivo', NULL, N'Conectar', N'Archivo/Conectar', 1, 1, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Archivo', NULL, N'Desconectar', N'Archivo/Desconectar', 2, 1, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Archivo', NULL, N'Importar datos', N'Proximamente/Index/importar-datos', 3, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Archivo', NULL, N'Exportar datos', N'Proximamente/Index/exportar-datos', 4, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Archivo', NULL, N'Salir', N'Cuenta/Salir', 5, 1, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Gestión Heladería', N'Adm. Tablas básicas', N'Sabores de helado', N'Catalogos/SaboresHelado', 6, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Gestión Heladería', N'Adm. Tablas básicas', N'Sabores de cono', N'Catalogos/SaboresCono', 7, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Gestión Heladería', N'Adm. Tablas básicas', N'Extras', N'Catalogos/Extras', 8, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Gestión Heladería', N'Procesos', N'Disponibilidad del menú', N'Proximamente/Index/disponibilidad-menu', 9, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Gestión Heladería', N'Procesos', N'Control de inventario', N'Proximamente/Index/control-inventario', 10, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Gestión Heladería', N'Procesos', N'Promociones', N'Proximamente/Index/promociones', 11, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Gestión Heladería', N'Reportes', N'Reporte del menú', N'Reportes/Menu', 12, 0, 1);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Gestión Heladería', N'Reportes', N'Reporte de clientes', N'Reportes/Clientes', 13, 0, 1);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Seguridad', N'Adm. Tablas básicas', N'Usuarios', N'Usuarios/Index', 14, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Seguridad', N'Adm. Tablas básicas', N'Perfiles', N'Perfiles/Index', 15, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Seguridad', N'Procesos', N'Cambiar contraseña', N'Cuenta/CambiarClave', 16, 1, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Seguridad', N'Procesos', N'Asignar usuarios a perfil', N'Asignaciones/Usuarios', 17, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Seguridad', N'Procesos', N'Asignar opciones a perfil', N'Asignaciones/Opciones', 18, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Seguridad', N'Reportes', N'Reporte de usuarios', N'Proximamente/Index/reporte-usuarios', 19, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Seguridad', N'Reportes', N'Reporte de perfiles y opciones', N'Proximamente/Index/reporte-perfiles', 20, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Pedido', N'Adm. Tablas básicas', N'Métodos de pago', N'Proximamente/Index/metodos-pago', 21, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Pedido', N'Adm. Tablas básicas', N'Estados de pedido', N'Proximamente/Index/estados-pedido', 22, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Pedido', N'Procesos', N'Hacer mi pedido y pagar', N'Heladeria/Index', 23, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Pedido', N'Procesos', N'Consulta de pedidos', N'Pedidos/Index', 24, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Pedido', N'Procesos', N'Anular pedido', N'Proximamente/Index/anular-pedido', 25, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Pedido', N'Reportes', N'Reporte de pedidos', N'Reportes/Pedidos', 26, 0, 1);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Pedido', N'Reportes', N'Resumen por sabor', N'Reportes/ResumenSabor', 27, 0, 1);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Finanzas', N'Adm. Tablas básicas', N'Impuestos', N'Proximamente/Index/impuestos', 28, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Finanzas', N'Adm. Tablas básicas', N'Cuentas bancarias', N'Proximamente/Index/cuentas-bancarias', 29, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Finanzas', N'Procesos', N'Registro de cobros', N'Proximamente/Index/registro-cobros', 30, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Finanzas', N'Procesos', N'Cierre de caja', N'Proximamente/Index/cierre-caja', 31, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Finanzas', N'Procesos', N'Conciliación de pagos', N'Proximamente/Index/conciliacion-pagos', 32, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Finanzas', N'Reportes', N'Reporte de ventas', N'Proximamente/Index/reporte-ventas', 33, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Finanzas', N'Reportes', N'Reporte de cobros', N'Proximamente/Index/reporte-cobros', 34, 0, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Ayuda', NULL, N'Acerca de', N'Ayuda/AcercaDe', 35, 1, 0);
+INSERT INTO XEOPC_OPCIO (XEOPC_GRUPO, XEOPC_CATEGO, XEOPC_NOMBRE, XEOPC_RUTA, XEOPC_ORDEN, XEOPC_ESCOMU, XEOPC_NUEPES) VALUES (N'Ayuda', NULL, N'Ayuda en línea', N'Ayuda/EnLinea', 36, 1, 0);
+
+-- Opciones por perfil (las comunes se agregan solas al menu de cualquier perfil)
+INSERT INTO XEOXP_OPCPE (XEPER_CODIGO, XEOPC_CODIGO) SELECT p.XEPER_CODIGO, o.XEOPC_CODIGO FROM XEPER_PERFI p, XEOPC_OPCIO o WHERE p.XEPER_NOMBRE = N'Administrador';
+INSERT INTO XEOXP_OPCPE (XEPER_CODIGO, XEOPC_CODIGO) SELECT p.XEPER_CODIGO, o.XEOPC_CODIGO FROM XEPER_PERFI p, XEOPC_OPCIO o WHERE p.XEPER_NOMBRE = N'Vendedor' AND (o.XEOPC_ESCOMU = 1 OR o.XEOPC_NOMBRE IN (N'Consulta de pedidos', N'Reporte de pedidos', N'Reporte de clientes', N'Reporte del menú', N'Resumen por sabor'));
+INSERT INTO XEOXP_OPCPE (XEPER_CODIGO, XEOPC_CODIGO) SELECT p.XEPER_CODIGO, o.XEOPC_CODIGO FROM XEPER_PERFI p, XEOPC_OPCIO o WHERE p.XEPER_NOMBRE = N'Invitado' AND o.XEOPC_ESCOMU = 1;
+
+-- Perfil y usuarios de demostracion (clave = nombre de usuario)
+-- El perfil Cliente no ve el menu de administracion: al ingresar va directo a escoger su helado y pagar
+INSERT INTO XEPER_PERFI (XEPER_NOMBRE, XEPER_OBSERV, XEPER_ESSIST) VALUES (N'Cliente', N'Cliente con login: solo arma su pedido y lo paga.', 0);
+INSERT INTO XEOXP_OPCPE (XEPER_CODIGO, XEOPC_CODIGO) SELECT p.XEPER_CODIGO, o.XEOPC_CODIGO FROM XEPER_PERFI p, XEOPC_OPCIO o WHERE p.XEPER_NOMBRE = N'Cliente' AND (o.XEOPC_ESCOMU = 1 OR o.XEOPC_NOMBRE = N'Hacer mi pedido y pagar');
+INSERT INTO XEUSU_USUAR (XEUSU_NOMUSU, XEUSU_NOMBRE, XEUSU_APELLI, XEUSU_CORREO, XEUSU_PASWD, XEUSU_HABILI) VALUES (N'monster', N'Monster', N'Master', N'monster@heladeria.local', N'PBKDF2-SHA256$100000$VpSFQgqs0zgjKS3gnEa/Mw==$2yPxQCqDVKoOA22v+DsXU3Ky3gmlB2eEcOyy+L5mvuA=', 1);
+INSERT INTO XEUXP_USUPE (XEUSU_CODIGO, XEPER_CODIGO) SELECT u.XEUSU_CODIGO, p.XEPER_CODIGO FROM XEUSU_USUAR u, XEPER_PERFI p WHERE u.XEUSU_NOMUSU = N'monster' AND p.XEPER_NOMBRE = N'Administrador';
+INSERT INTO XEUSU_USUAR (XEUSU_NOMUSU, XEUSU_NOMBRE, XEUSU_APELLI, XEUSU_CORREO, XEUSU_PASWD, XEUSU_HABILI) VALUES (N'kcalderon', N'Keyla', N'Calderón', N'kcalderon@heladeria.local', N'PBKDF2-SHA256$100000$4kmGTec/P4lUdphn4a2IFQ==$RaVSAk7nm/+L/tWcAXwCGgniyJeq37ikUps/2qtWLd8=', 1);
+INSERT INTO XEUXP_USUPE (XEUSU_CODIGO, XEPER_CODIGO) SELECT u.XEUSU_CODIGO, p.XEPER_CODIGO FROM XEUSU_USUAR u, XEPER_PERFI p WHERE u.XEUSU_NOMUSU = N'kcalderon' AND p.XEPER_NOMBRE = N'Cliente';
+INSERT INTO XEUSU_USUAR (XEUSU_NOMUSU, XEUSU_NOMBRE, XEUSU_APELLI, XEUSU_CORREO, XEUSU_PASWD, XEUSU_HABILI) VALUES (N'jperez', N'J.', N'Pérez', N'jperez@heladeria.local', N'PBKDF2-SHA256$100000$SV3MUYMP+wpCYr33xN6PkQ==$qu1Spq5NXYX96TuZBj+k74j//MqiC9WGe2fEbyMeu3I=', 1);
+INSERT INTO XEUXP_USUPE (XEUSU_CODIGO, XEPER_CODIGO) SELECT u.XEUSU_CODIGO, p.XEPER_CODIGO FROM XEUSU_USUAR u, XEPER_PERFI p WHERE u.XEUSU_NOMUSU = N'jperez' AND p.XEPER_NOMBRE = N'Cliente';
+
+-- Catalogos
+INSERT INTO HESAH_SABHE (HESAH_NOMBRE, HESAH_IMAGEN, HESAH_ACTIVO) VALUES (N'Chicle', N'/Content/Imagenes/Helados/chicle.jpg', 1);
+INSERT INTO HESAH_SABHE (HESAH_NOMBRE, HESAH_IMAGEN, HESAH_ACTIVO) VALUES (N'Menta', N'/Content/Imagenes/Helados/menta.jpg', 1);
+INSERT INTO HESAH_SABHE (HESAH_NOMBRE, HESAH_IMAGEN, HESAH_ACTIVO) VALUES (N'Vainilla', N'/Content/Imagenes/Helados/vainilla.jpg', 1);
+INSERT INTO HESAH_SABHE (HESAH_NOMBRE, HESAH_IMAGEN, HESAH_ACTIVO) VALUES (N'Almendras', N'/Content/Imagenes/Helados/almendras.jpg', 1);
+INSERT INTO HESAC_SABCO (HESAC_NOMBRE, HESAC_IMAGEN, HESAC_ACTIVO) VALUES (N'Vainilla', N'/Content/Imagenes/Conos/vainilla.jpg', 1);
+INSERT INTO HESAC_SABCO (HESAC_NOMBRE, HESAC_IMAGEN, HESAC_ACTIVO) VALUES (N'Chocolate', N'/Content/Imagenes/Conos/chocolate.jpg', 1);
+INSERT INTO HESAC_SABCO (HESAC_NOMBRE, HESAC_IMAGEN, HESAC_ACTIVO) VALUES (N'Mixto', N'/Content/Imagenes/Conos/mixto.jpg', 1);
+INSERT INTO HEEXT_EXTRA (HEEXT_NOMBRE, HEEXT_IMAGEN, HEEXT_ACTIVO) VALUES (N'Queso', N'/Content/Imagenes/Extras/queso.jpg', 1);
+INSERT INTO HEEXT_EXTRA (HEEXT_NOMBRE, HEEXT_IMAGEN, HEEXT_ACTIVO) VALUES (N'Pasas', N'/Content/Imagenes/Extras/pasas.jpg', 1);
+INSERT INTO HEEXT_EXTRA (HEEXT_NOMBRE, HEEXT_IMAGEN, HEEXT_ACTIVO) VALUES (N'Grageas', N'/Content/Imagenes/Extras/grageas.jpg', 1);
+INSERT INTO HEEXT_EXTRA (HEEXT_NOMBRE, HEEXT_IMAGEN, HEEXT_ACTIVO) VALUES (N'Galletas', N'/Content/Imagenes/Extras/galletas.jpg', 1);
+
+-- Ampliacion: estados, metodos de pago e impuesto base (el estado 1 = Registrado es el valor por defecto de los pedidos)
+INSERT INTO HEEPE_ESTPE (HEEPE_NOMBRE) VALUES (N'Registrado');
+INSERT INTO HEEPE_ESTPE (HEEPE_NOMBRE) VALUES (N'Pagado');
+INSERT INTO HEEPE_ESTPE (HEEPE_NOMBRE) VALUES (N'Anulado');
+INSERT INTO HEMPA_METPA (HEMPA_NOMBRE) VALUES (N'Efectivo');
+INSERT INTO HEMPA_METPA (HEMPA_NOMBRE) VALUES (N'Tarjeta');
+INSERT INTO HEMPA_METPA (HEMPA_NOMBRE) VALUES (N'Transferencia');
+INSERT INTO FIIMP_IMPUE (FIIMP_NOMBRE, FIIMP_PORCEN) VALUES (N'IVA', 15);
+
+COMMIT TRANSACTION;
+GO

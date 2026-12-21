@@ -1,0 +1,45 @@
+@model System.Collections.Generic.List<Perfil>
+@{ ViewBag.Title = "Perfiles"; }
+<form method="post" action="@Url.Action("Guardar")" class="filtros">
+    @Html.AntiForgeryToken()
+    <input type="text" name="nombre" placeholder="Nombre del perfil" maxlength="40" required="required" />
+    <input type="text" name="observacion" placeholder="Observación" maxlength="200" />
+    <button class="boton">Crear perfil</button>
+</form>
+<table>
+    <tr><th>Perfil</th><th>Observación</th><th>Usuarios</th><th>Opciones</th><th>Acciones</th></tr>
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td>@p.Nombre</td>
+            <td>@p.Observacion</td>
+            <td>@p.CantidadUsuarios</td>
+            <td>@p.CantidadOpciones</td>
+            <td>
+                <div class="acciones">
+                    <button type="button" class="boton" data-ventana="editar" data-id="@p.IdPerfil" data-nombre="@p.Nombre" data-observacion="@p.Observacion">Modificar</button>
+                    @if (!p.EsSistema && p.CantidadUsuarios == 0)
+                    {
+                        <form method="post" action="@Url.Action("Eliminar")" data-confirmar="¿Eliminar el perfil «@p.Nombre»?">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@p.IdPerfil" />
+                            <button class="boton rojo">Eliminar</button>
+                        </form>
+                    }
+                </div>
+            </td>
+        </tr>
+    }
+</table>
+<dialog id="editar">
+    <form method="post" action="@Url.Action("Guardar")" class="formulario">
+        @Html.AntiForgeryToken()
+        <h3>Modificar perfil</h3>
+        <input type="hidden" name="id" />
+        <label>Nombre <input type="text" name="nombre" maxlength="40" required="required" /></label>
+        <label>Observación <input type="text" name="observacion" maxlength="200" /></label>
+        <small>Los perfiles del sistema conservan su nombre.</small>
+        <button class="boton">Guardar</button>
+        <button type="button" class="boton gris" data-cerrar>Cancelar</button>
+    </form>
+</dialog>

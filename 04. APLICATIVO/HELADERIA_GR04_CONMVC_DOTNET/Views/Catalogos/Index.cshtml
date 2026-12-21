@@ -1,0 +1,63 @@
+@model System.Collections.Generic.List<ItemCatalogo>
+@{
+    var catalogo = (Heladeria.Datos.Catalogo)ViewBag.Catalogo;
+    ViewBag.Title = catalogo.Titulo;
+    var estado = (string)ViewBag.Estado;
+    var accion = Url.Action(catalogo.Accion);
+}
+<form method="get" action="@accion" class="filtros" data-autoenviar="1">
+    <input type="search" name="texto" value="@ViewBag.Texto" placeholder="Buscar por nombre" />
+    <select name="estado">
+        <option value="">Todos</option>
+        <option value="activos" @(estado == "activos" ? "selected" : "")>Activos</option>
+        <option value="inactivos" @(estado == "inactivos" ? "selected" : "")>Inactivos</option>
+    </select>
+    <button class="boton">Filtrar</button>
+</form>
+<form method="post" action="@accion" enctype="multipart/form-data" class="filtros">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="operacion" value="crear" />
+    <input type="text" name="nombre" placeholder="Nombre nuevo" maxlength="50" required="required" />
+    <input type="file" name="imagen" accept=".jpg,.jpeg,.png" data-imagen required="required" />
+    <button class="boton">Crear</button>
+</form>
+<table>
+    <tr><th>Imagen</th><th>Nombre</th><th>Estado</th><th>Acciones</th></tr>
+    @foreach (var x in Model)
+    {
+        <tr>
+            <td><img class="mini" src="@Url.Content("~" + x.Imagen)" alt="@x.Nombre" /></td>
+            <td>@x.Nombre</td>
+            <td>@(x.Activo ? "Activo" : "Inactivo")</td>
+            <td>
+                <div class="acciones">
+                    <button type="button" class="boton" data-ventana="editar" data-id="@x.Id" data-nombre="@x.Nombre" data-activo="@(x.Activo ? "true" : "false")">Modificar</button>
+                    <form method="post" action="@accion" data-confirmar="¿@(x.Activo ? "Desactivar" : "Activar") «@x.Nombre»?">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="operacion" value="estado" />
+                        <input type="hidden" name="id" value="@x.Id" />
+                        <input type="hidden" name="activo" value="@(x.Activo ? "false" : "true")" />
+                        <button class="boton @(x.Activo ? "rojo" : "verde")">@(x.Activo ? "Desactivar" : "Activar")</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+    }
+    @if (Model.Count == 0)
+    {
+        <tr><td colspan="4">No hay elementos que coincidan.</td></tr>
+    }
+</table>
+<dialog id="editar">
+    <form method="post" action="@accion" enctype="multipart/form-data" class="formulario">
+        @Html.AntiForgeryToken()
+        <h3>Modificar</h3>
+        <input type="hidden" name="operacion" value="modificar" />
+        <input type="hidden" name="id" />
+        <label>Nombre <input type="text" name="nombre" maxlength="50" required="required" /></label>
+        <label>Nueva imagen (opcional) <input type="file" name="imagen" accept=".jpg,.jpeg,.png" data-imagen /></label>
+        <label>Estado <select name="activo"><option value="true">Activo</option><option value="false">Inactivo</option></select></label>
+        <button class="boton">Guardar</button>
+        <button type="button" class="boton gris" data-cerrar>Cancelar</button>
+    </form>
+</dialog>

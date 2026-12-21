@@ -1,0 +1,11 @@
+@{ var u = SesionUsuario.Actual; }
+<div class="barra-cliente">
+    <span class="chip-usuario"><span class="avatar">@u.NombreCompleto.Substring(0, 1)</span>@u.NombreCompleto</span>
+    <span class="acciones-barra">
+        @if (u.Perfil != "Cliente")
+        {
+            <a class="boton-salir claro" href="@Url.Action("Index", "Menu")">Volver al menú</a>
+        }
+        <a class="boton-salir" href="@Url.Action("Salir", "Cuenta")" title="Cerrar sesión">Cerrar sesión</a>
+    </span>
+</div>

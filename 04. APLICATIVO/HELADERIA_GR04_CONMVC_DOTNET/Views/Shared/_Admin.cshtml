@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - Heladería Master Monster</title>
+    <link rel="stylesheet" href="~/Content/estilos.css" />
+</head>
+<body>
+    <header class="barra">
+        <a href="~/Menu" class="marca"><img src="~/Content/mascota.svg" alt="" />Heladería Master Monster</a>
+        @if (SesionUsuario.Actual != null)
+        {
+            <span class="quien">@SesionUsuario.Actual.NombreCompleto — <strong>@SesionUsuario.Actual.Perfil</strong>
+                <a class="boton-salir" href="@Url.Action("Salir", "Cuenta")" title="Cerrar sesión">Cerrar sesión</a></span>
+        }
+    </header>
+    @if (SesionUsuario.Actual != null)
+    {
+        @MenuHtml.Dibujar(Url)
+    }
+    <main class="panel @ViewBag.Clase">
+        <h2>@ViewBag.Title</h2>
+        @if (TempData["Mensaje"] != null)
+        {
+            <p class="aviso ok">@TempData["Mensaje"]</p>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <p class="aviso error">@TempData["Error"]</p>
+        }
+        @RenderBody()
+    </main>
+    <script src="~/Scripts/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+@model LoginViewModel
+@{ ViewBag.Title = "Iniciar sesión"; ViewBag.Clase = "ingreso"; }
+<img class="mascota-ingreso" src="~/Content/mascota.svg" alt="" />
+<form method="post" action="@Url.Action("Login")" class="formulario">
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(false, null, new { @class = "aviso error" })
+    <label>Usuario @Html.TextBoxFor(m => m.Usuario, new { autofocus = "autofocus", autocomplete = "username", maxlength = 30 })</label>
+    <label>Contraseña <input type="password" name="Clave" autocomplete="current-password" /></label>
+    <button class="boton">Ingresar</button>
+</form>

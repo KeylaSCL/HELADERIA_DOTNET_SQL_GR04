@@ -1,0 +1,102 @@
+@model PedidoViewModel
+@{ Layout = null; }
+@helper ItemHelado(PedidoViewModel m, string i, ItemPedidoViewModel item)
+{
+    <fieldset class="helado-item">
+        <legend>🍨 <span data-numero>Helado</span> <button type="button" class="boton quitar-helado" title="Quitar este helado">✖ Quitar</button></legend>
+        <h4>Sabores de helado</h4>
+        <div class="tarjetas">
+            @foreach (var x in m.Helados)
+            {
+                <label class="opcion">
+                    <img src="@Url.Content("~" + x.Imagen)" alt="@x.Nombre" />
+                    <span><input type="radio" name="Items[@i].IdSaborHelado" value="@x.Id" required="required" @(item != null && item.IdSaborHelado == x.Id ? "checked" : "") /> @x.Nombre</span>
+                </label>
+            }
+        </div>
+        <h4>Sabores de cono</h4>
+        <div class="tarjetas">
+            @foreach (var x in m.Conos)
+            {
+                <label class="opcion">
+                    <img src="@Url.Content("~" + x.Imagen)" alt="@x.Nombre" />
+                    <span><input type="radio" name="Items[@i].IdSaborCono" value="@x.Id" required="required" @(item != null && item.IdSaborCono == x.Id ? "checked" : "") /> @x.Nombre</span>
+                </label>
+            }
+        </div>
+        <h4>Extras</h4>
+        <div class="tarjetas">
+            @foreach (var x in m.Extras)
+            {
+                <label class="opcion">
+                    <img src="@Url.Content("~" + x.Imagen)" alt="@x.Nombre" />
+                    <span><input type="checkbox" name="Items[@i].IdExtras" value="@x.Id" @(item != null && item.IdExtras != null && item.IdExtras.Contains(x.Id) ? "checked" : "") /> @x.Nombre</span>
+                </label>
+            }
+        </div>
+    </fieldset>
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Heladería Master Monster</title>
+    <link rel="stylesheet" href="~/Content/estilos.css" />
+</head>
+<body class="publico">
+    @Html.Partial("_BarraCliente")
+    <div class="encabezado">
+        <img src="~/Content/mascota.svg" alt="Mascota monstruo" />
+        <div><h1>Heladería Master Monster</h1><p>¡Arma tu helado monstruosamente rico!</p></div>
+    </div>
+    <form class="contenedor" method="post" enctype="multipart/form-data" action="@Url.Action("Index", "Heladeria")">
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(false, "Revise los datos:", new { @class = "aviso error" })
+
+        <fieldset>
+            <legend>👤 Datos del usuario</legend>
+            <div class="datos-usuario">
+                <label class="subir-foto">
+                    <span class="marco" id="vista-foto">
+                        @if (!string.IsNullOrEmpty(Model.FotoActual))
+                        {
+                            <img src="@Url.Content("~" + Model.FotoActual)" alt="Foto de perfil" />
+                        }
+                        else
+                        {
+                            @:📷
+                        }
+                    </span>
+                    Foto de perfil
+                    <input type="file" name="Foto" accept=".jpg,.jpeg,.png" data-imagen data-vista="vista-foto" />
+                    <small>JPG o PNG, máx. 5 MB</small>
+                </label>
+                <div class="campos">
+                <label>Nombre @Html.TextBoxFor(m => m.Nombre, new { maxlength = 50 })</label>
+                <label>Apellido @Html.TextBoxFor(m => m.Apellido, new { maxlength = 50 })</label>
+                <label>Correo electrónico @Html.TextBoxFor(m => m.Correo, new { type = "email", maxlength = 100 })</label>
+                <label>Cédula @Html.TextBoxFor(m => m.Cedula, new { maxlength = 10, pattern = "[0-9]{10}", title = "10 dígitos" })</label>
+            </div>
+            </div>
+        </fieldset>
+
+        <div id="helados">
+            @for (int i = 0; i < Model.Items.Count; i++)
+            {
+                @ItemHelado(Model, i.ToString(), Model.Items[i])
+            }
+        </div>
+        <p><button type="button" class="boton" id="agregar-helado">➕ Agregar otro helado</button></p>
+        <template id="plantilla-helado">
+            @ItemHelado(Model, "__i__", null)
+        </template>
+
+        <div class="pie-pedido">
+            <div><strong>Tu pedido</strong><span id="mi-pedido" aria-live="polite">Elige un sabor y un cono</span></div>
+            <button type="submit" class="boton grande">Confirmar Pedido</button>
+        </div>
+    </form>
+    <script src="~/Scripts/admin.js?v=@System.IO.File.GetLastWriteTimeUtc(Server.MapPath("~/Scripts/admin.js")).Ticks"></script>
+</body>
+</html>

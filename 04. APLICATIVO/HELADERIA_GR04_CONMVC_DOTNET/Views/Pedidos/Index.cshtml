@@ -1,0 +1,50 @@
+@model System.Collections.Generic.List<Pedido>
+@{
+    ViewBag.Title = "Pedidos";
+    var f = (FiltroPedidos)ViewBag.Filtro;
+    var helados = (System.Collections.Generic.List<string>)ViewBag.Helados;
+    var conos = (System.Collections.Generic.List<string>)ViewBag.Conos;
+}
+<form method="get" action="@Url.Action("Index")" class="filtros">
+    <label>Desde <input type="date" name="Desde" value="@(f.Desde.HasValue ? f.Desde.Value.ToString("yyyy-MM-dd") : "")" /></label>
+    <label>Hasta <input type="date" name="Hasta" value="@(f.Hasta.HasValue ? f.Hasta.Value.ToString("yyyy-MM-dd") : "")" /></label>
+    <input type="search" name="Cliente" value="@f.Cliente" placeholder="Cliente o cédula" />
+    <select name="SaborHelado">
+        <option value="">Todo helado</option>
+        @foreach (var s in helados)
+        {
+            <option @(s == f.SaborHelado ? "selected" : "")>@s</option>
+        }
+    </select>
+    <select name="SaborCono">
+        <option value="">Todo cono</option>
+        @foreach (var s in conos)
+        {
+            <option @(s == f.SaborCono ? "selected" : "")>@s</option>
+        }
+    </select>
+    <button class="boton">Filtrar</button>
+    @if (SesionUsuario.Actual.Puede("Reportes/Pedidos"))
+    {
+        <button class="boton" formaction="@Url.Content("~/Reportes/Pedidos")" formtarget="_blank">PDF de este filtro</button>
+    }
+</form>
+<table>
+    <tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th>Cédula</th><th>Helado</th><th>Cono</th><th></th></tr>
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td>@p.IdPedido</td>
+            <td>@p.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+            <td>@p.Cliente.Nombre @p.Cliente.Apellido</td>
+            <td>@p.Cliente.Cedula</td>
+            <td>@p.SaborHelado</td>
+            <td>@p.SaborCono</td>
+            <td><a class="boton" href="@Url.Action("Detalle", new { id = p.IdPedido })">Detalle</a></td>
+        </tr>
+    }
+    @if (Model.Count == 0)
+    {
+        <tr><td colspan="7">No hay pedidos que coincidan.</td></tr>
+    }
+</table>

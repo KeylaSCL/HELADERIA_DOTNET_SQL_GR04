@@ -1,0 +1,55 @@
+﻿@model UsuarioViewModel
+@{
+    ViewBag.Title = Model.IdUsuario == 0 ? "Nuevo usuario" : "Modificar usuario";
+    var perfiles = (System.Collections.Generic.List<Perfil>)ViewBag.Perfiles;
+}
+<form method="post" action="@Url.Content("~/Usuarios/Editar")" class="formulario doble" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(false, null, new { @class = "aviso error" })
+    <input type="hidden" name="IdUsuario" value="@Model.IdUsuario" />
+    <input type="hidden" name="FotoActual" value="@Model.FotoActual" />
+    <div class="subir-foto">
+        <span class="marco" id="vista-foto">
+            @if (!string.IsNullOrEmpty(Model.FotoActual))
+            {
+                <img src="@Url.Content("~" + Model.FotoActual)" alt="Foto de perfil" />
+            }
+            else
+            {
+                @:📷
+            }
+        </span>
+        <label>Foto de perfil <input type="file" name="Foto" accept=".jpg,.jpeg,.png" data-imagen data-vista="vista-foto" /></label>
+        <small>JPG o PNG, máx. 5 MB</small>
+        @if (!string.IsNullOrEmpty(Model.FotoActual))
+        {
+            <label class="fila"><input type="checkbox" name="QuitarFoto" value="true" /> Quitar la foto</label>
+        }
+    </div>
+    <label>Usuario @Html.TextBoxFor(m => m.NombreUsuario, new { maxlength = 30, required = "required" })</label>
+    <label>Nombres @Html.TextBoxFor(m => m.Nombres, new { maxlength = 60, required = "required" })</label>
+    <label>Apellidos @Html.TextBoxFor(m => m.Apellidos, new { maxlength = 60, required = "required" })</label>
+    <label>Correo @Html.TextBoxFor(m => m.Correo, new { type = "email", maxlength = 100, required = "required" })</label>
+    @if (Model.IdUsuario == 0)
+    {
+        <label>Contraseña inicial <input type="password" name="Clave" autocomplete="new-password" required="required" /></label>
+        <label>Perfil
+            <select name="IdPerfil">
+                <option value="">(sin asignar: Invitado)</option>
+                @foreach (var p in perfiles)
+                {
+                    <option value="@p.IdPerfil" @(Model.IdPerfil == p.IdPerfil ? "selected" : "")>@p.Nombre</option>
+                }
+            </select>
+        </label>
+    }
+    <label>Estado
+        <select name="Habilitado">
+            <option value="true">Activo</option>
+            <option value="false" @(!Model.Habilitado ? "selected" : "")>Inactivo</option>
+        </select>
+    </label>
+    <button class="boton">Guardar</button>
+    <a class="boton-volver" href="@Url.Action("Index")">Volver al listado</a>
+</form>
+

@@ -1,0 +1,65 @@
+@model System.Collections.Generic.List<OpcionMenu>
+@{
+    ViewBag.Title = "Asignar opciones a perfil";
+    var perfiles = (System.Collections.Generic.List<Perfil>)ViewBag.Perfiles;
+    var elegido = (Perfil)ViewBag.Elegido;
+}
+<div class="permisos-barra">
+    <form method="get" action="@Url.Action("Opciones")" data-autoenviar="1">
+        <label>Perfil
+            <select name="perfil">
+                @foreach (var p in perfiles)
+                {
+                    <option value="@p.IdPerfil" @(p.IdPerfil == elegido.IdPerfil ? "selected" : "")>@p.Nombre</option>
+                }
+            </select>
+        </label>
+    </form>
+    <input type="search" placeholder="🔍 Buscar una opción..." aria-label="Buscar una opción" data-filtrar-opciones />
+</div>
+<form method="post" action="@Url.Content("~/Asignaciones/Opciones")">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="perfil" value="@elegido.IdPerfil" />
+    <div class="permisos">
+        @foreach (var grupo in Model.GroupBy(o => o.Grupo))
+        {
+            var sinCategorias = grupo.All(o => o.Categoria == null);
+            var filas = sinCategorias ? new string[] { null } : new string[] { "Adm. Tablas básicas", "Procesos", "Reportes" };
+            <div class="grupo">
+                <div class="cabecera">
+                    <label class="marcar-grupo"><input type="checkbox" data-grupo /> @grupo.Key</label>
+                    <span class="contador" data-contador></span>
+                </div>
+                @for (var i = 0; i < filas.Length; i++)
+                {
+                    var lista = grupo.Where(o => o.Categoria == filas[i]).ToList();
+                    <div class="categoria-opciones @(sinCategorias ? "todo" : "fila-" + (i + 1))">
+                        @if (filas[i] != null)
+                        {
+                            <strong>@filas[i]</strong>
+                        }
+                        @foreach (var o in lista)
+                        {
+                            <label class="fila">
+                                <span>@o.Nombre</span>
+                                @if (o.Bloqueada)
+                                {
+                                    <small title="No se puede quitar">🔒</small>
+                                }
+                                <input type="checkbox" class="interruptor" name="opciones" value="@o.IdOpcion" @(o.Asignada || o.Bloqueada ? "checked" : "") @(o.Bloqueada ? "disabled" : "") />
+                            </label>
+                        }
+                        @if (lista.Count == 0)
+                        {
+                            <p class="vacio">—</p>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+    <div class="pie-pedido">
+        <div><strong>Perfil @elegido.Nombre</strong><span id="total-permisos" aria-live="polite"></span></div>
+        <button class="boton grande">Guardar permisos</button>
+    </div>
+</form>

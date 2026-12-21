@@ -1,0 +1,48 @@
+@model System.Collections.Generic.List<Usuario>
+@{
+    ViewBag.Title = "Usuarios";
+    var perfiles = (System.Collections.Generic.List<Perfil>)ViewBag.Perfiles;
+    var estado = (bool?)ViewBag.Estado;
+    var perfil = (int?)ViewBag.Perfil;
+}
+<form method="get" action="@Url.Action("Index")" class="filtros" data-autoenviar="1">
+    <input type="search" name="texto" value="@ViewBag.Texto" placeholder="Usuario o nombre" />
+    <select name="estado">
+        <option value="">Todos los estados</option>
+        <option value="true" @(estado == true ? "selected" : "")>Activos</option>
+        <option value="false" @(estado == false ? "selected" : "")>Inactivos</option>
+    </select>
+    <select name="perfil">
+        <option value="">Todos los perfiles</option>
+        @foreach (var p in perfiles)
+        {
+            <option value="@p.IdPerfil" @(perfil == p.IdPerfil ? "selected" : "")>@p.Nombre</option>
+        }
+    </select>
+    <button class="boton">Filtrar</button>
+    <a class="boton" href="@Url.Action("Editar")">Nuevo usuario</a>
+</form>
+<table>
+    <tr><th>Usuario</th><th>Nombre</th><th>Correo</th><th>Perfil</th><th>Estado</th><th>Acciones</th></tr>
+    @foreach (var u in Model)
+    {
+        <tr>
+            <td>@u.NombreUsuario</td>
+            <td>@u.Nombres @u.Apellidos</td>
+            <td>@u.Correo</td>
+            <td>@u.Perfil</td>
+            <td>@(u.Habilitado ? "Activo" : "Inactivo")</td>
+            <td>
+                <div class="acciones">
+                    <a class="boton" href="@Url.Action("Editar", new { id = u.IdUsuario })">Modificar</a>
+                    <form method="post" action="@Url.Action("CambiarEstado")" data-confirmar="¿@(u.Habilitado ? "Desactivar" : "Activar") a «@u.NombreUsuario»?">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@u.IdUsuario" />
+                        <input type="hidden" name="activar" value="@(u.Habilitado ? "false" : "true")" />
+                        <button class="boton @(u.Habilitado ? "rojo" : "verde")">@(u.Habilitado ? "Desactivar" : "Activar")</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+    }
+</table>

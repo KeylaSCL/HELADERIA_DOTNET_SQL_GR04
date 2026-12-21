@@ -1,0 +1,54 @@
+@{
+    ViewBag.Title = "Asignar usuarios a perfil";
+    var perfiles = (System.Collections.Generic.List<Perfil>)ViewBag.Perfiles;
+    var elegido = (Perfil)ViewBag.Elegido;
+    var disponibles = (System.Collections.Generic.List<Usuario>)ViewBag.Disponibles;
+    var asignados = (System.Collections.Generic.List<Usuario>)ViewBag.Asignados;
+}
+<form method="get" action="@Url.Action("Usuarios")" class="filtros" data-autoenviar="1">
+    <label>Perfil
+        <select name="perfil">
+            @foreach (var p in perfiles)
+            {
+                <option value="@p.IdPerfil" @(p.IdPerfil == elegido.IdPerfil ? "selected" : "")>@p.Nombre</option>
+            }
+        </select>
+    </label>
+</form>
+<form method="post" action="@Url.Content("~/Asignaciones/Usuarios")" id="traspaso">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="perfil" value="@elegido.IdPerfil" />
+    <div class="traspaso">
+        <div>
+            <h3>Disponibles</h3>
+            <input type="search" placeholder="Filtrar..." data-filtrar="disponibles" />
+            <select id="disponibles" multiple="multiple" size="12">
+                @foreach (var u in disponibles)
+                {
+                    <option value="@u.IdUsuario">@u.NombreUsuario — @u.Nombres @u.Apellidos (@u.Perfil)</option>
+                }
+            </select>
+        </div>
+        <div class="botones">
+            <button type="button" class="boton" data-mover="disponibles,asignados">Agregar ›</button>
+            <button type="button" class="boton" data-mover="disponibles,asignados" data-todos>Agregar todos »</button>
+            <button type="button" class="boton gris" data-mover="asignados,disponibles">‹ Quitar</button>
+            <button type="button" class="boton gris" data-mover="asignados,disponibles" data-todos>« Quitar todos</button>
+        </div>
+        <div>
+            <h3>Asignados</h3>
+            <input type="search" placeholder="Filtrar..." data-filtrar="asignados" />
+            <select id="asignados" name="asignados" multiple="multiple" size="12">
+                @foreach (var u in asignados)
+                {
+                    <option value="@u.IdUsuario">@u.NombreUsuario — @u.Nombres @u.Apellidos</option>
+                }
+            </select>
+        </div>
+    </div>
+    <button class="boton">Guardar cambios</button>
+    @if (elegido.Nombre == "Invitado")
+    {
+        <small>Para quitar a alguien de Invitado, asígnele otro perfil.</small>
+    }
+</form>

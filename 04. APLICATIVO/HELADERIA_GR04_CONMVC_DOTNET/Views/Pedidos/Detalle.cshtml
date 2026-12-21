@@ -1,0 +1,73 @@
+@model Pedido
+@{ ViewBag.Title = "Pedido N.º " + Model.IdPedido; }
+<div class="pestanas">
+    <button type="button" class="activa" data-pestana="cliente">Cliente</button>
+    <button type="button" data-pestana="pedido">Pedido</button>
+    <button type="button" data-pestana="extras">Extras</button>
+</div>
+<section id="cliente" class="pestana">
+    @if (Model.Cliente.FotoPerfil != null)
+    {
+        <img class="foto" src="@Url.Content("~" + Model.Cliente.FotoPerfil)" alt="Foto de perfil" />
+    }
+    else
+    {
+        <p>Sin foto de perfil.</p>
+    }
+    <form method="post" action="@Url.Action("Cliente", new { id = Model.IdPedido })" enctype="multipart/form-data" class="formulario">
+        @Html.AntiForgeryToken()
+        <label>Nombre <input type="text" name="nombre" maxlength="50" value="@Model.Cliente.Nombre" /></label>
+        <label>Apellido <input type="text" name="apellido" maxlength="50" value="@Model.Cliente.Apellido" /></label>
+        <label>Correo <input type="email" name="correo" maxlength="100" value="@Model.Cliente.Correo" /></label>
+        <label>Cédula <input type="text" name="cedula" maxlength="10" value="@Model.Cliente.Cedula" /></label>
+        <label>Cambiar foto <input type="file" name="foto" accept=".jpg,.jpeg,.png" data-imagen /></label>
+        @if (Model.Cliente.FotoPerfil != null)
+        {
+            <label class="fila"><input type="checkbox" name="quitarFoto" value="true" /> Quitar la foto</label>
+        }
+        <button class="boton">Guardar datos del cliente</button>
+    </form>
+</section>
+<section id="pedido" class="pestana" hidden>
+    <p>Fecha: @Model.Fecha.ToString("dd/MM/yyyy HH:mm")</p>
+    @for (int n = 0; n < Model.Items.Count; n++)
+    {
+        var it = Model.Items[n];
+        <h4>Helado @(n + 1) de @Model.Items.Count</h4>
+        <div class="tarjetas">
+            <div class="opcion">
+                <strong>Helado: @it.SaborHelado</strong>
+                @if (it.ImagenHelado != null)
+                {
+                    <img src="@Url.Content("~" + it.ImagenHelado)" alt="@it.SaborHelado" />
+                }
+            </div>
+            <div class="opcion">
+                <strong>Cono: @it.SaborCono</strong>
+                @if (it.ImagenCono != null)
+                {
+                    <img src="@Url.Content("~" + it.ImagenCono)" alt="@it.SaborCono" />
+                }
+            </div>
+        </div>
+    }
+</section>
+<section id="extras" class="pestana" hidden>
+    @if (Model.Extras.Count == 0)
+    {
+        <p>Sin extras.</p>
+    }
+    <ul class="extras">
+        @foreach (var x in Model.Extras)
+        {
+            <li>
+                @x.Extra
+                @if (x.Imagen != null)
+                {
+                    <img src="@Url.Content("~" + x.Imagen)" alt="@x.Extra" />
+                }
+            </li>
+        }
+    </ul>
+</section>
+<p><a class="boton-volver" href="@Url.Action("Index")">Volver al listado</a></p>

@@ -1,0 +1,83 @@
+@model Pedido
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Resumen del pedido</title>
+    <link rel="stylesheet" href="~/Content/estilos.css" />
+</head>
+<body class="publico">
+    @Html.Partial("_BarraCliente")
+    <div class="encabezado">
+        <img src="~/Content/mascota.svg" alt="Mascota monstruo" />
+        <div><h1>Resumen del pedido de la Heladería Master Monster</h1><p>¡Gracias por tu pedido!</p></div>
+    </div>
+    <div class="contenedor">
+        <fieldset>
+            <legend>Datos del cliente</legend>
+            <div class="ficha">
+                @if (Model.Cliente.FotoPerfil != null)
+                {
+                    <img class="foto" src="@Url.Content("~" + Model.Cliente.FotoPerfil)" alt="Foto de perfil" />
+                }
+                <dl>
+                    <dt>Nombre</dt><dd>@Model.Cliente.Nombre</dd>
+                    <dt>Apellido</dt><dd>@Model.Cliente.Apellido</dd>
+                    <dt>Correo electrónico</dt><dd>@Model.Cliente.Correo</dd>
+                    <dt>Cédula</dt><dd>@Model.Cliente.Cedula</dd>
+                </dl>
+            </div>
+        </fieldset>
+        @for (int n = 0; n < Model.Items.Count; n++)
+        {
+            var it = Model.Items[n];
+            <fieldset>
+                <legend>Helado @(n + 1) de @Model.Items.Count · Pedido N.º @Model.IdPedido</legend>
+                <div class="tarjetas">
+                    <div class="opcion">
+                        <strong>Sabor de helado: @it.SaborHelado</strong>
+                        @if (it.ImagenHelado != null)
+                        {
+                            <img src="@Url.Content("~" + it.ImagenHelado)" alt="@it.SaborHelado" />
+                        }
+                    </div>
+                    <div class="opcion">
+                        <strong>Sabor de cono: @it.SaborCono</strong>
+                        @if (it.ImagenCono != null)
+                        {
+                            <img src="@Url.Content("~" + it.ImagenCono)" alt="@it.SaborCono" />
+                        }
+                    </div>
+                </div>
+                <h4>Extras</h4>
+                @if (it.Extras.Count == 0)
+                {
+                    <p>No seleccionó extras.</p>
+                }
+                <ul class="extras">
+                    @foreach (var x in it.Extras)
+                    {
+                        <li>
+                            @x.Extra
+                            @if (x.Imagen != null)
+                            {
+                                <img src="@Url.Content("~" + x.Imagen)" alt="@x.Extra" />
+                            }
+                        </li>
+                    }
+                </ul>
+            </fieldset>
+        }
+        @if (Model.Pago != null)
+        {
+            <fieldset>
+                <legend>Pago</legend>
+                <p>@Model.Pago.Estado: $@Model.Pago.Monto.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) con @Model.Pago.Metodo (@Model.Pago.Fecha.ToString("dd/MM/yyyy HH:mm"))</p>
+            </fieldset>
+        }
+        <p class="final"><a class="boton grande" href="@Url.Action("Index")">Realizar otro pedido</a></p>
+    </div>
+</body>
+</html>

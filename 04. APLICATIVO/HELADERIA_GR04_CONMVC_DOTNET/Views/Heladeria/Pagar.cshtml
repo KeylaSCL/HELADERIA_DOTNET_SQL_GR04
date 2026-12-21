@@ -1,0 +1,67 @@
+﻿@model Pedido
+@{ Layout = null; decimal total = ViewBag.Total; }
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pago del pedido</title>
+    <link rel="stylesheet" href="~/Content/estilos.css" />
+</head>
+<body class="publico">
+    @Html.Partial("_BarraCliente")
+    <div class="encabezado">
+        <img src="~/Content/mascota.svg" alt="Mascota monstruo" />
+        <div><h1>Pago del pedido N.º @Model.IdPedido</h1><p>Un último paso para tu helado</p></div>
+    </div>
+    <div class="contenedor">
+        @if (TempData["Error"] != null) { <p class="error">@TempData["Error"]</p> }
+        <fieldset>
+            <legend>Detalle a pagar</legend>
+            <ul>
+                @foreach (var it in Model.Items)
+                {
+                    <li>Helado de @it.SaborHelado en cono @it.SaborCono: $@Heladeria.Datos.PedidoDatos.PrecioBase.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
+                        @if (it.Extras.Count > 0)
+                        {
+                            <ul>
+                                @foreach (var x in it.Extras)
+                                {
+                                    <li>Extra @x.Extra: $@Heladeria.Datos.PedidoDatos.PrecioExtra.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</li>
+                                }
+                            </ul>
+                        }
+                    </li>
+                }
+            </ul>
+            <p><strong>Total: $@total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</strong></p>
+        </fieldset>
+        @using (Html.BeginForm("Pagar", "Heladeria", new { id = Model.IdPedido, clave = ViewBag.Clave }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <fieldset class="metodos">
+                <legend>Método de pago</legend>
+                <p class="ayuda-pago">Elige cómo quieres pagar tu pedido.</p>
+                <div class="metodos-lista">
+                    <label class="metodo">
+                        <input type="radio" name="metodo" value="Efectivo" checked="checked" />
+                        <span class="tarjeta-metodo"><span class="icono-metodo">💵</span><span class="texto-metodo"><strong>Efectivo</strong><small>Paga al recibir tu pedido</small></span></span>
+                    </label>
+                    <label class="metodo">
+                        <input type="radio" name="metodo" value="Tarjeta" />
+                        <span class="tarjeta-metodo"><span class="icono-metodo">💳</span><span class="texto-metodo"><strong>Tarjeta</strong><small>Débito o crédito</small></span></span>
+                    </label>
+                    <label class="metodo">
+                        <input type="radio" name="metodo" value="Transferencia" />
+                        <span class="tarjeta-metodo"><span class="icono-metodo">🏦</span><span class="texto-metodo"><strong>Transferencia</strong><small>Desde tu cuenta bancaria</small></span></span>
+                    </label>
+                </div>
+            </fieldset>
+            <p class="final">
+                <a class="boton grande" href="@Url.Action("Index")">← Volver al pedido</a>
+                <button class="boton grande" type="submit">Pagar $@total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</button>
+            </p>
+        }
+    </div>
+</body>
+</html>
